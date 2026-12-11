@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERT Design</title>
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ERT Design">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--ink:#15191e;--mut:#5b6470;--line:#dcdfe4;--bg:#eef0f3;--card:#fff;--brand:#14213d;--acc:#1f5fa8;
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{position:fixed;top:0;left:0;right:0;z-index:10;background:var(--brand);color:#fff;padding:calc(var(--st) + 10px) 16px 10px}
+header .t{font-size:17px;font-weight:700}
+header .s{font-size:12px;color:#b9c3d6}
+.strip{display:flex;gap:8px;margin-top:8px;font-size:13px}
+.strip span{background:#ffffff1f;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.strip .vd{display:inline-flex;align-items:center;gap:6px}
+.strip .vd i{width:10px;height:10px;border-radius:50%;background:var(--vc);display:inline-block;border:1px solid #fff8}
+.view{display:none;padding:calc(var(--st) + 104px) 12px calc(var(--sb) + 84px)}
+.view.on{display:block}
+.grp{background:var(--card);border-radius:14px;margin:0 0 14px;overflow:hidden;border:1px solid var(--line)}
+.grp h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0;padding:12px 14px 4px;font-weight:650}
+.f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid #f0f1f3;min-height:52px}
+.grp h2+.f{border-top:none}
+.f label{font-size:15px;flex:1}
+.f small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.f input,.f select{font:inherit;font-size:16px;border:1px solid #c9ced5;border-radius:10px;padding:9px 10px;background:#fff;color:var(--ink);text-align:right;width:112px}
+.f select{width:100%;text-align:left;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:32px}
+.f.col{flex-direction:column;align-items:stretch}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:40px;height:40px;border-radius:10px;border:1px solid #c9ced5;background:#f6f7f9;font-size:20px;color:var(--brand)}
+.step input{width:78px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
+.chips button{border:1px solid #c9ced5;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;color:var(--ink)}
+.chips button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.live{font-weight:700;color:var(--brand)}
+.info{font-size:14px;color:var(--brand);min-height:40px}
+.warn{color:#8a4a00}
+input.sw{-webkit-appearance:none;appearance:none;width:52px!important;height:32px;border-radius:16px;background:#d5d8dd;position:relative;border:none!important;padding:0!important;transition:background .2s}
+input.sw::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .2s}
+input.sw:checked{background:var(--brand)}
+input.sw:checked::after{left:22px}
+details.grp summary{padding:14px;font-weight:600;color:var(--acc);list-style:none}
+details.grp summary::-webkit-details-marker{display:none}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.kpi-l{font-size:12px;color:var(--mut)}
+.kpi-v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi-s{font-size:11.5px;color:var(--mut)}
+.kpi-main{grid-column:1/-1;border:2px solid var(--brand)}
+.kpi-main .kpi-v{font-size:30px;color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h3{font-size:15px;margin:0 0 8px}
+#verdict{border-left:7px solid var(--vc,#999)}
+.v-head{display:flex;align-items:center;gap:10px}
+.v-dot{width:18px;height:18px;border-radius:50%;background:var(--vc);border:1px solid #0003;flex:none}
+.v-lab{font-size:19px;font-weight:800}
+.v-txt{margin:8px 0;font-size:15px}
+.v-txt.warn{color:#8a4a00}
+.v-rec{background:#f1f5fb;border:1px solid #d2deee;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
+.v-note{font-size:13px;color:var(--mut)}
+.chart{width:100%;height:auto;display:block}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid #eceef1;text-align:right;font-size:14px}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td:first-child,th:first-child{text-align:left}
+tr.cur td{background:#eef3fa;font-weight:700}
+.tag{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tag::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--tc);border:1px solid #0003}
+.tnote{font-size:12px;color:var(--mut)}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;border:none;background:var(--brand);color:#fff;font:inherit;font-weight:600;margin-top:4px}
+.btn.sec{background:#fff;color:var(--brand);border:1px solid var(--brand);margin-top:10px}
+.method h3{font-size:15px;margin:14px 0 6px}
+.method p,.method li{font-size:14.5px}
+.method ul{padding-left:20px}
+.eq{font-family:"SF Mono",Menlo,monospace;background:#f6f7f9;border-radius:8px;padding:8px;font-size:12.5px;overflow-x:auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fffffff2;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(var(--sb) + 6px)}
+nav button{flex:1;border:none;background:none;font:inherit;font-size:11px;color:#7a828d;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--brand);font-weight:650}
+</style>
+</head>
+<body>
+<header>
+  <div class="t">ERT Design</div>
+  <div class="s">Profondità di investigazione e definizione</div>
+  <div class="strip"><span id="sZ">Zmax —</span><span id="sL">L —</span><span class="vd" id="sV"><i></i>—</span></div>
+</header>
+
+<section class="view on" id="v-par">
+  <div class="grp">
+    <h2>Acquisizione</h2>
+    <div class="f col"><label for="arr">Geometria</label><select id="arr"></select></div>
+    <div class="f col"><label for="mode">Definizione stendimento</label><select id="mode"><option value="N">Numero di elettrodi</option><option value="cavi">Combinazione di cavi</option><option value="L">Lunghezza totale disponibile</option></select></div>
+    <div class="f" data-mode="cavi"><label for="cables">Elettrodi per cavo<small>es. 20+15 oppure 20+20+15</small></label><input id="cables" placeholder="20+15" autocomplete="off" inputmode="text"></div>
+    <div class="chips" data-mode="cavi"><button type="button" onclick="UI.set('cables','20+15')">20+15</button><button type="button" onclick="UI.set('cables','20+20')">20+20</button><button type="button" onclick="UI.set('cables','20+15+20')">20+15+20</button><button type="button" onclick="UI.set('cables','20+20+15')">20+20+15</button><button type="button" onclick="UI.set('cables','20+20+20+20')">4×20</button></div>
+    <div class="f" data-mode="cavi"><label for="shared">Giunzione condivisa<small>ultimo e primo elettrodo coincidono</small></label><input type="checkbox" id="shared" class="sw"></div>
+    <div class="f" data-mode="L"><label for="Ltot">Lunghezza disponibile (m)</label><input id="Ltot" inputmode="decimal"></div>
+    <div class="f" data-mode="cavi L"><label>Elettrodi risultanti</label><input id="N" readonly style="width:80px;text-align:center;background:#f3f4f6"></div>
+    <div class="f info" data-mode="cavi L"><span id="cabInfo"></span></div>
+    <div class="f" data-mode="N"><label>Elettrodi</label><div class="step"><button type="button" onclick="bump('N',-1)">−</button><input id="Nstep" inputmode="numeric"><button type="button" onclick="bump('N',1)">+</button></div></div>
+    <div class="chips" id="chN" data-mode="N"></div>
+    <div class="f"><label for="x">Intervallo x (m)</label><input id="x" inputmode="decimal"></div>
+    <div class="chips" id="chX"></div>
+    <div class="f"><label>Lunghezza stendimento</label><span class="live" id="lenLive"></span></div>
+    <div class="f" data-needs-n><label>n massimo</label><div class="step"><button type="button" onclick="bump('nmax',-1)">−</button><input id="nmax" inputmode="numeric"><button type="button" onclick="bump('nmax',1)">+</button></div></div>
+  </div>
+  <div class="grp">
+    <h2>Terreno</h2>
+    <div class="f col"><label for="soil">Tipo di suolo</label><select id="soil"></select></div>
+    <div class="f"><label for="rho">Resistività (Ωm)<small id="rhoHint"></small></label><input id="rho" inputmode="decimal"></div>
+    <div class="f"><label for="cm">Moltiplicatore contatto<small>1 umido · 4–6 asciutto/roccia</small></label><input id="cm" inputmode="decimal"></div>
+  </div>
+  <div class="grp">
+    <h2>Orizzonte obiettivo</h2>
+    <div class="f"><label for="zt">Tetto (m)</label><input id="zt" inputmode="decimal"></div>
+    <div class="f"><label for="h">Spessore (m)</label><input id="h" inputmode="decimal"></div>
+    <div class="f col"><label for="contrast">Contrasto con l'incassante</label><select id="contrast"></select></div>
+  </div>
+  <details class="grp"><summary>Strumento e modello ›</summary>
+    <div class="f"><label for="kmax">a max (× x)<small>0 = nessun limite</small></label><input id="kmax" inputmode="numeric"></div>
+    <div class="f"><label for="V">Tensione max (V)</label><input id="V" inputmode="decimal"></div>
+    <div class="f"><label for="I">Corrente max (A)</label><input id="I" inputmode="decimal"></div>
+    <div class="f"><label for="P">Potenza max (W)</label><input id="P" inputmode="decimal"></div>
+    <div class="f"><label for="Vmin">Soglia ΔV (mV)</label><input id="Vmin" inputmode="decimal"></div>
+    <div class="f"><label for="l">Infissione (m)</label><input id="l" inputmode="decimal"></div>
+    <div class="f"><label for="d">Diametro (m)</label><input id="d" inputmode="decimal"></div>
+    <div class="f col"><label for="growth">Crescita celle</label><select id="growth"><option value="1.1">+10% per strato</option><option value="1.25">+25% per strato</option></select></div>
+  </details>
+  <button class="btn" onclick="go('res')">Vedi risultati</button>
+  <button class="btn sec" onclick="UI.reset()">Ripristina valori predefiniti</button>
+</section>
+
+<section class="view" id="v-res">
+  <div class="card" id="verdict"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h3>Confronto spaziature</h3><div class="tw" id="cmpTable"></div></div>
+  <button class="btn sec" onclick="UI.csv()">Esporta CSV</button>
+</section>
+
+<section class="view" id="v-gra">
+  <div class="card"><h3>Spessore risolvibile vs profondità</h3><div id="rescurve"></div></div>
+  <div class="card"><h3>Pseudosezione di copertura</h3><div id="pseudo"></div></div>
+</section>
+
+<section class="view" id="v-met">
+  <div class="card"><div class="method">
+<h3>1 · Profondità di investigazione</h3>
+<p>Per ogni quadripolo che entra nello stendimento (lunghezza <i>L</i> = (N − 1)·x) si calcola la <b>profondità mediana di investigazione</b> <i>z<sub>e</sub></i> di Edwards (1977): la profondità sopra la quale si trova metà della sensibilità 1D integrata di un semispazio omogeneo. L'integrale è risolto in forma chiusa sommando i contributi polo-polo F(z) = 2z / (r² + 4z²)<sup>3/2</sup> dei quattro elettrodi (Roy &amp; Apparao 1971; Loke). I valori ottenuti coincidono con le tabelle di riferimento (es. Wenner-Schlumberger: z<sub>e</sub>/a = 0,519 · 0,925 · 1,318 · 1,706 · 2,093 · 2,478 per n = 1…6).</p>
+<p>La sequenza usa a = k·x (k = 1, 2, 3…) e n = 1…n<sub>max</sub>, finché il quadripolo entra nello stendimento. <b>Zmax</b> è la z<sub>e</sub> più profonda tra i quadripoli con segnale sufficiente. Per il Wenner-Schlumberger risulta circa L/5. Il modello invertito di norma si estende di un 10–20% oltre Zmax, ma quella parte è poco vincolata dai dati (verificare con l'indice DOI, Oldenburg &amp; Li 1999).</p>
+
+<h3>2 · Segnale e tipo di suolo</h3>
+<p>Il suolo entra nel calcolo attraverso la resistività tipica ρ e un moltiplicatore della resistenza di contatto <i>m</i>, che tiene conto dei terreni asciutti, ghiaiosi o in roccia affiorante:</p>
+<p class="eq">R<sub>c</sub> = m · ρ / (2π l) · [ln(4l/d) − 1] &nbsp;·&nbsp; I = min(I<sub>max</sub>, V / 2R<sub>c</sub>, √(P / 2R<sub>c</sub>)) &nbsp;·&nbsp; ΔV = ρ·I / K</p>
+<p><i>K</i> è il fattore geometrico del quadripolo, <i>l</i> e <i>d</i> sono infissione e diametro del picchetto. Classi di segnale: <b>buono</b> se ΔV ≥ 10× la soglia, <b>marginale</b> se è tra 1× e 10×, <b>debole</b> sotto la soglia (escluso dal calcolo di Zmax e della risoluzione).</p>
+<p>Nei terreni conduttivi (argille, acque salmastre) la corrente arriva al limite dello strumento e ΔV crolla ai grandi n e a. Nei terreni asciutti la corrente è bassa e il rumore pesa di più. Le resistività e i moltiplicatori proposti sono valori indicativi da letteratura. Si possono sovrascrivere con valori locali da SEV o da rilievi precedenti.</p>
+
+<h3>3 · Risoluzione verticale (definizione)</h3>
+<p class="eq">δz(z) = max[ t<sub>1</sub> + (f − 1)·z ,  Δz<sub>e</sub>(z) ] · q · c</p>
+<ul>
+<li><b>t<sub>1</sub> = x/2</b>: spessore minimo risolvibile vicino alla superficie. Corrisponde al primo strato del modello con la discretizzazione standard (tipo RES2DINV).</li>
+<li><b>f</b>: crescita dello spessore delle celle con la profondità (1,10 o 1,25). Rappresenta il decadimento della risoluzione con la profondità.</li>
+<li><b>Δz<sub>e</sub>(z)</b>: passo verticale tra livelli di dati consecutivi, per la a più piccola che raggiunge z.</li>
+<li><b>q</b> = 1,25 se il segnale a quella profondità è marginale. <b>c</b> = fattore di contrasto (1,0 · 1,2 · 1,5).</li>
+</ul>
+<p>Criteri per un orizzonte di spessore <i>h</i> centrato a z<sub>m</sub>:</p>
+<ul>
+<li><b>Non risolvibile</b> se h &lt; δz.</li>
+<li><b>Rilevabile</b> (anomalia visibile, spessore incerto) se δz ≤ h &lt; 2δz.</li>
+<li><b>Definibile</b> (tetto e base localizzati) se h ≥ 2δz e la base è entro Zmax.</li>
+</ul>
+<p>Esempio: con x = 5 m vicino alla superficie δz ≈ 3 m (contrasto medio), quindi un orizzonte di 2 m non è risolvibile e ne servono circa 6 per definirlo.</p>
+
+<h3>4 · Limiti</h3>
+<ul>
+<li>Le formule assumono un semispazio omogeneo con profilo 2D rettilineo. La topografia marcata e i forti contrasti laterali cambiano la sensibilità reale.</li>
+<li>Il criterio di risoluzione è una regola pratica basata su campionamento e discretizzazione, non un'analisi formale della matrice di risoluzione. Per decisioni critiche conviene una modellazione sintetica dello scenario: modello diretto con rumore e poi inversione (RES2DMOD, pyGIMLi).</li>
+<li>Equivalenza: per strati sottili si risolve solo S = h/ρ (strato conduttivo) o T = h·ρ (strato resistivo).</li>
+<li>La sensibilità laterale ai margini dello stendimento cala: la copertura in profondità ha forma trapezoidale (vedi la pseudosezione).</li>
+</ul>
+
+<h3>Riferimenti</h3>
+<ul class="refs">
+<li>Edwards L.S. (1977). A modified pseudosection for resistivity and IP. <i>Geophysics</i> 42(5), 1020–1036.</li>
+<li>Roy A., Apparao A. (1971). Depth of investigation in direct current methods. <i>Geophysics</i> 36(5), 943–959.</li>
+<li>Oldenburg D.W., Li Y. (1999). Estimating depth of investigation in DC resistivity and IP surveys. <i>Geophysics</i> 64(2), 403–416.</li>
+<li>Loke M.H. Tutorial: 2-D and 3-D electrical imaging surveys. Geotomo Software.</li>
+<li>Dahlin T., Zhou B. (2004). A numerical comparison of 2D resistivity imaging with 10 electrode arrays. <i>Geophysical Prospecting</i> 52, 379–398.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<nav>
+  <button class="on" data-v="par" onclick="go('par')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="7" cy="18" r="2" fill="#fff"/></svg>Parametri</button>
+  <button data-v="res" onclick="go('res')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Risultati</button>
+  <button data-v="gra" onclick="go('gra')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18"/><path d="M6 5l6 12 6-12"/><circle cx="12" cy="11" r="1.4" fill="currentColor"/></svg>Grafici</button>
+  <button data-v="met" onclick="go('met')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Metodo</button>
+</nav>
+
+<script>/* ===== ERT Design — motore di calcolo (condiviso desktop / iPhone) ===== */
+const ERT = (() => {
+  'use strict';
+
+  // Geometrie: posizioni elettrodi per a = 1 (null = elettrodo remoto all'infinito).
+  // span = ingombro sul profilo in multipli di a; fr = fattore conteggio (PD avanti+inverso).
+  const ARRAYS = {
+    ws: { label: 'Wenner-Schlumberger', hasN: true, nDef: 6, nLim: 12, span: n => 2 * n + 1, fr: 1,
+          elec: n => ({ C1: 0, P1: n, P2: n + 1, C2: 2 * n + 1 }) },
+    wa: { label: 'Wenner α (alpha)', hasN: false, span: () => 3, fr: 1,
+          elec: () => ({ C1: 0, P1: 1, P2: 2, C2: 3 }) },
+    wb: { label: 'Wenner β (beta)', hasN: false, span: () => 3, fr: 1,
+          elec: () => ({ C2: 0, C1: 1, P1: 2, P2: 3 }) },
+    wg: { label: 'Wenner γ (gamma)', hasN: false, span: () => 3, fr: 1,
+          elec: () => ({ C1: 0, P1: 1, C2: 2, P2: 3 }) },
+    dd: { label: 'Dipolo-dipolo', hasN: true, nDef: 6, nLim: 10, span: n => n + 2, fr: 1,
+          elec: n => ({ C2: 0, C1: 1, P1: n + 1, P2: n + 2 }) },
+    pd: { label: 'Polo-dipolo (avanti + inverso)', hasN: true, nDef: 6, nLim: 10, span: n => n + 1, fr: 2, remote: true,
+          elec: n => ({ C1: 0, P1: n, P2: n + 1, C2: null }) },
+    pp: { label: 'Polo-polo', hasN: false, span: () => 1, fr: 1, remote: true,
+          elec: () => ({ C1: 0, P1: 1, C2: null, P2: null }) }
+  };
+
+  // Tipi di suolo: resistività tipica e intervallo (Ωm), moltiplicatore della resistenza di contatto.
+  const SOILS = [
+    { id: 'clay',   label: 'Argilla umida / satura',               rho: 15,   min: 5,   max: 50,    cm: 1.0 },
+    { id: 'silt',   label: 'Limo, argilla limosa',                  rho: 40,   min: 15,  max: 100,   cm: 1.0 },
+    { id: 'sandw',  label: 'Sabbia satura (acqua dolce)',           rho: 150,  min: 50,  max: 400,   cm: 1.2 },
+    { id: 'sandd',  label: 'Sabbia asciutta',                       rho: 1500, min: 500, max: 5000,  cm: 4.0 },
+    { id: 'gravw',  label: 'Ghiaia satura',                         rho: 300,  min: 100, max: 800,   cm: 1.5 },
+    { id: 'gravd',  label: 'Ghiaia / ciottoli asciutti',            rho: 3000, min: 1000,max: 10000, cm: 6.0 },
+    { id: 'later',  label: 'Laterite / crosta lateritica',          rho: 600,  min: 150, max: 2000,  cm: 3.0 },
+    { id: 'sapro',  label: 'Saprolite / roccia alterata',           rho: 200,  min: 50,  max: 600,   cm: 1.5 },
+    { id: 'rockf',  label: 'Roccia cristallina fratturata',         rho: 1500, min: 300, max: 5000,  cm: 4.0 },
+    { id: 'lime',   label: 'Calcare / calcarenite',                 rho: 800,  min: 100, max: 3000,  cm: 3.0 },
+    { id: 'coral',  label: 'Sabbia corallina, lente d\'acqua dolce',rho: 120,  min: 40,  max: 300,   cm: 1.2 },
+    { id: 'saline', label: 'Sedimenti con acqua salmastra/salata',  rho: 3,    min: 0.5, max: 10,    cm: 1.0 },
+    { id: 'custom', label: 'Personalizzato',                        rho: 100,  min: null,max: null,  cm: 1.0 }
+  ];
+
+  const CONTRAST = {
+    high: { label: 'Alto (> 5:1)', f: 1.0 },
+    med:  { label: 'Medio (2–5:1)', f: 1.2 },
+    low:  { label: 'Basso (< 2:1)', f: 1.5 }
+  };
+
+  const DEFAULTS = {
+    arr: 'ws', N: 48, x: 5, nmax: 6, kmax: 0,
+    soil: 'sandw', rho: 150, cm: 1.2,
+    V: 400, I: 1.0, P: 200, Vmin: 0.5, l: 0.3, d: 0.012,
+    growth: 1.10, contrast: 'med',
+    zt: 3, h: 2,
+    mode: 'N', cables: '20+15', shared: false, Ltot: 200, proj: '', line: '', author: ''
+  };
+
+  // ---- Fisica di base: semispazio omogeneo ----
+  function pairs(e) {
+    const p = [];
+    const add = (c, q, s) => { if (c != null && q != null) p.push([Math.abs(c - q), s]); };
+    add(e.C1, e.P1, 1); add(e.C1, e.P2, -1); add(e.C2, e.P1, -1); add(e.C2, e.P2, 1);
+    return p;
+  }
+  // Profondità mediana (Edwards 1977): z tale che metà della sensibilità 1D integrata sta sopra.
+  // Integrale analitico della funzione di sensibilità polo-polo F(z)=2z/(r²+4z²)^1.5.
+  function medianDepth(e) {
+    const p = pairs(e);
+    const T = p.reduce((s, [r, sg]) => s + sg / (2 * r), 0);
+    const G = z => p.reduce((s, [r, sg]) => s + sg * 0.5 * (1 / r - 1 / Math.sqrt(r * r + 4 * z * z)), 0);
+    let lo = 0, hi = 0.5;
+    while (G(hi) < T / 2 && hi < 1e4) hi *= 2;
+    for (let i = 0; i < 100; i++) {
+      const m = (lo + hi) / 2;
+      if (G(m) < T / 2) lo = m; else hi = m;
+    }
+    return (lo + hi) / 2;
+  }
+  function geomFactor(e) {
+    const s = pairs(e).reduce((acc, [r, sg]) => acc + sg / r, 0);
+    return 2 * Math.PI / s;
+  }
+
+  // Cache dei valori unitari (a = 1)
+  const unitCache = {};
+  function unit(arr, n) {
+    const key = arr + ':' + n;
+    if (!unitCache[key]) {
+      const e = ARRAYS[arr].elec(n);
+      unitCache[key] = { ze: medianDepth(e), K: geomFactor(e), span: ARRAYS[arr].span(n) };
+    }
+    return unitCache[key];
+  }
+
+  function soilOf(id) { return SOILS.find(s => s.id === id) || SOILS[0]; }
+
+  // ---- Calcolo principale ----
+  function compute(pIn) {
+    const p = Object.assign({}, DEFAULTS, pIn);
+    const A = ARRAYS[p.arr];
+    const N = Math.max(4, Math.round(p.N));
+    const x = Math.max(0.01, +p.x);
+    const nmax = A.hasN ? Math.max(1, Math.min(A.nLim, Math.round(p.nmax))) : 1;
+    const S = (N - 1) * x;
+    const rho = Math.max(0.01, +p.rho);
+    const cm = Math.max(0.1, +p.cm);
+
+    // Resistenza di contatto di un picchetto (formula di Dwight semplificata) e corrente iniettata
+    const Rc = cm * rho * (Math.log(4 * p.l / p.d) - 1) / (2 * Math.PI * p.l);
+    const Rtot = 2 * Rc;
+    const I = Math.min(p.I, p.V / Rtot, Math.sqrt(p.P / Rtot));
+    const Ilim = I === p.I ? 'corrente max strumento' : (I === p.V / Rtot ? 'tensione max (contatto)' : 'potenza max');
+
+    const levels = [];
+    const kLimit = p.kmax > 0 ? p.kmax : Infinity;
+    for (let k = 1; k <= kLimit; k++) {
+      let any = false;
+      for (let n = 1; n <= nmax; n++) {
+        const u = unit(p.arr, n);
+        const spanE = u.span * k; // in passi elettrodici
+        if (spanE > N - 1) continue;
+        any = true;
+        const a = k * x;
+        const K = u.K * a;
+        const dV = rho * I / K * 1000; // mV
+        const cls = dV >= 10 * p.Vmin ? 'good' : (dV >= p.Vmin ? 'marg' : 'weak');
+        const pos = N - spanE;
+        levels.push({ k, n, a, ze: u.ze * a, zeU: u.ze, K, dV, cls, spanE, pos, count: pos * A.fr });
+      }
+      if (!any) break;
+    }
+    levels.sort((l1, l2) => l1.ze - l2.ze);
+    const valid = levels.filter(l => l.cls !== 'weak');
+    const Zth = levels.length ? Math.max(...levels.map(l => l.ze)) : 0;
+    const Zeff = valid.length ? Math.max(...valid.map(l => l.ze)) : 0;
+    const nMeas = levels.reduce((s, l) => s + l.count, 0);
+    const nMeasValid = valid.reduce((s, l) => s + l.count, 0);
+    const deepest = levels.find(l => l.ze === Zth);
+    const deepestEff = valid.find(l => l.ze === Zeff);
+
+    const t1 = 0.5 * x;
+    const cf = (CONTRAST[p.contrast] || CONTRAST.med).f;
+
+    // Livelli validi raggruppati per k
+    const byK = {};
+    valid.forEach(l => { (byK[l.k] = byK[l.k] || []).push(l); });
+    Object.values(byK).forEach(arr => arr.sort((a, b) => a.ze - b.ze));
+    const ks = Object.keys(byK).map(Number).sort((a, b) => a - b);
+    const zeU1 = unit(p.arr, 1).ze;
+
+    // Risoluzione verticale indicativa alla profondità z
+    function res(z) {
+      if (!valid.length || z > Zeff + 1e-9 || z < 0) return null;
+      const tdisc = t1 + (p.growth - 1) * z;
+      let kk = ks.find(k => byK[k][byK[k].length - 1].ze >= z - 1e-9);
+      if (kk == null) return null;
+      const L = byK[kk];
+      let i = L.findIndex(l => l.ze >= z - 1e-9);
+      const lev = L[Math.max(0, i)];
+      // Passo verticale dei dati: continuo in z (a minima necessaria, non inferiore a x)
+      let step;
+      if (!A.hasN || nmax === 1) step = zeU1 * x;
+      else {
+        const zeUmax = unit(p.arr, nmax).ze;
+        const aNeed = Math.max(x, z / zeUmax);
+        step = aNeed * (zeUmax - zeU1) / (nmax - 1);
+      }
+      const q = lev.cls === 'marg' ? 1.25 : 1.0;
+      const base = Math.max(tdisc, step);
+      const d = base * q * cf;
+      const width = Math.max(0, (lev.pos - 1) * x);
+      return { d, tdisc, step, q, cf, a: lev.a, lev, width, ctrl: tdisc >= step ? 'disc' : 'data' };
+    }
+
+    function target(zt, h) {
+      const zb = zt + h, zm = zt + h / 2;
+      const out = { zt, h, zb, zm };
+      if (zt > Zeff) { out.verdict = 'out'; out.text = 'Tetto oltre la profondità di investigazione'; return out; }
+      const r = res(Math.min(zm, Zeff));
+      out.r = r;
+      out.baseReached = zb <= Zeff + 1e-9;
+      if (!r) { out.verdict = 'out'; out.text = 'Fuori copertura'; return out; }
+      out.hDet = r.d; out.hDef = 2 * r.d;
+      if (h >= 2 * r.d && out.baseReached) out.verdict = 'def';
+      else if (h >= r.d) out.verdict = 'det';
+      else out.verdict = 'no';
+      return out;
+    }
+
+    return { p: Object.assign({}, p, { N, x, nmax }), A, S, levels, valid, Zth, Zeff, nMeas, nMeasValid,
+             deepest, deepestEff, Rc, Rtot, I, Ilim, res, target, t1 };
+  }
+
+  // Confronto tra spaziature a parità di N
+  const SPACINGS = [0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10, 15, 20];
+  function compareSpacings(p) {
+    return SPACINGS.map(x => {
+      const R = compute(Object.assign({}, p, { x }));
+      const t = R.target(p.zt, p.h);
+      return { x, L: R.S, Zeff: R.Zeff, Zth: R.Zth, t };
+    });
+  }
+
+  // Raccomandazione: spaziatura massima che definisce l'orizzonte; se serve, N minimo.
+  function recommend(p) {
+    const rows = compareSpacings(p);
+    const zb = p.zt + p.h;
+    // Per ogni spaziatura: N minimo (>= N attuale) che porta la copertura alla base dell'orizzonte
+    rows.forEach(r => {
+      let N0 = Math.max(4, Math.round(p.N));
+      if (r.Zeff >= zb) { r.Nneed = N0; r.tNeed = r.t; return; }
+      for (let N = N0 + 1; N <= 512; N++) {
+        const R = compute(Object.assign({}, p, { x: r.x, N }));
+        if (R.Zeff >= zb) { r.Nneed = N; r.tNeed = R.target(p.zt, p.h); return; }
+      }
+      r.Nneed = null; r.tNeed = null;
+    });
+    const okNow = rows.filter(r => r.t.verdict === 'def');
+    const best = okNow.length ? okNow[okNow.length - 1] : null;
+    let alt = null;
+    if (!best) {
+      const cand = rows.filter(r => r.tNeed && r.tNeed.verdict === 'def');
+      if (cand.length) { const c = cand[cand.length - 1]; alt = { x: c.x, N: c.Nneed, L: (c.Nneed - 1) * c.x }; }
+    }
+    const reach = rows.filter(r => r.tNeed && r.tNeed.hDef);
+    const minDef = reach.length ? reach.reduce((m, r) => (r.tNeed.hDef < m.tNeed.hDef ? r : m)) : null;
+    return { rows, best, alt, minDef };
+  }
+
+  // Curva risoluzione vs profondità
+  function resCurve(R, nPts = 120) {
+    const pts = [];
+    if (!R.Zeff) return pts;
+    for (let i = 0; i <= nPts; i++) {
+      const z = R.Zeff * i / nPts;
+      const r = R.res(z);
+      if (r) pts.push({ z, d: r.d });
+    }
+    return pts;
+  }
+
+  return { ARRAYS, SOILS, CONTRAST, DEFAULTS, SPACINGS, compute, compareSpacings, recommend, resCurve,
+           medianDepth, geomFactor, unit, soilOf };
+})();
+if (typeof module !== 'undefined') module.exports = ERT;
+</script>
+<script>/* ===== ERT Design — interfaccia condivisa ===== */
+const UI = (() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const STORE = 'ertdesign.v1';
+  // Palette colorblind-safe (blu / giallo / arancio) sempre accompagnata da etichette testuali
+  const COL = { good: '#1f5fa8', marg: '#e3b81f', weak: '#e07b00', def: '#1f5fa8', det: '#e3b81f', no: '#e07b00', out: '#7d8590' };
+  const FILL = { def: '#d4e3f5', det: '#faefc2', no: '#fadcb8' };
+  const LAB = { good: 'Buono', marg: 'Marginale', weak: 'Debole', def: 'DEFINIBILE', det: 'RILEVABILE – spessore incerto',
+                no: 'NON RISOLVIBILE', out: 'FUORI COPERTURA' };
+  const SHORT = { def: 'Definibile', det: 'Rilevabile', no: 'Non risolvibile', out: 'Fuori copertura' };
+
+  const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; };
+  const fmt = (v, d = 1) => (v == null || !isFinite(v)) ? '—'
+    : v.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtA = v => v >= 1 ? fmt(v, v >= 100 ? 0 : 2) + ' A' : fmt(v * 1000, 0) + ' mA';
+  const fmtV = v => v >= 1000 ? fmt(v / 1000, 2) + ' V' : (v >= 1 ? fmt(v, 1) + ' mV' : fmt(v * 1000, 0) + ' µV');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const TEXT = ['cables', 'proj', 'line', 'author'];
+  const CHECK = ['shared'];
+  const FIELDS = ['mode', 'cables', 'shared', 'Ltot', 'proj', 'line', 'author', 'arr', 'N', 'x', 'nmax', 'kmax', 'soil', 'rho', 'cm', 'contrast', 'zt', 'h', 'V', 'I', 'P', 'Vmin', 'l', 'd', 'growth'];
+
+  let state = Object.assign({}, ERT.DEFAULTS);
+  let last = null;
+  let opts = { compact: false };
+
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s) state = Object.assign({}, ERT.DEFAULTS, s); } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+  function populate() {
+    const a = $('arr'); a.innerHTML = Object.entries(ERT.ARRAYS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+    const s = $('soil'); s.innerHTML = ERT.SOILS.map(v => `<option value="${v.id}">${esc(v.label)}${v.min != null ? ` (${fmt(v.min, v.min < 1 ? 1 : 0)}–${fmt(v.max, 0)} Ωm)` : ''}</option>`).join('');
+    const c = $('contrast'); c.innerHTML = Object.entries(ERT.CONTRAST).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+  }
+  function writeFields() {
+    FIELDS.forEach(f => {
+      const el = $(f); if (!el) return;
+      if (CHECK.includes(f)) el.checked = !!state[f];
+      else if (el.tagName === 'SELECT' || TEXT.includes(f)) el.value = state[f] == null ? '' : state[f];
+      else el.value = String(state[f]).replace('.', ',');
+    });
+    syncVisibility();
+  }
+  function readFields() {
+    FIELDS.forEach(f => {
+      const el = $(f); if (!el) return;
+      if (CHECK.includes(f)) state[f] = el.checked;
+      else if (TEXT.includes(f)) state[f] = el.value;
+      else if (el.tagName === 'SELECT') state[f] = (f === 'growth') ? num(el.value) : el.value;
+      else { const v = num(el.value); if (isFinite(v)) state[f] = v; }
+    });
+  }
+  function syncVisibility() {
+    const A = ERT.ARRAYS[state.arr];
+    document.querySelectorAll('[data-needs-n]').forEach(el => el.style.display = A.hasN ? '' : 'none');
+    const soil = ERT.soilOf(state.soil);
+    const hint = $('rhoHint');
+    if (hint) hint.textContent = soil.min != null ? `Intervallo tipico ${fmt(soil.min, soil.min < 1 ? 1 : 0)}–${fmt(soil.max, 0)} Ωm` : 'Inserire resistività e moltiplicatore di contatto';
+    const L = $('lenLive'); if (L) L.textContent = fmt((state.N - 1) * state.x, state.x < 1 ? 2 : 1) + ' m';
+    document.querySelectorAll('[data-mode]').forEach(el => el.style.display = el.dataset.mode.split(' ').includes(state.mode) ? '' : 'none');
+    const nEl = $('N'); if (nEl) nEl.readOnly = state.mode !== 'N';
+    const ci = $('cabInfo'); if (ci) ci.innerHTML = spreadText();
+  }
+
+  // ---------- Stendimento: numero, cavi, lunghezza ----------
+  function parseCables(str) { return String(str || '').split(/[^0-9]+/).map(Number).filter(n => n >= 1 && n <= 256); }
+  function derive() {
+    if (state.mode === 'cavi') {
+      const c = parseCables(state.cables);
+      if (c.length) state.N = Math.max(4, Math.min(512, c.reduce((a, b) => a + b, 0) - (state.shared ? c.length - 1 : 0)));
+    } else if (state.mode === 'L') {
+      if (state.Ltot > 0 && state.x > 0) state.N = Math.max(4, Math.min(512, Math.floor(state.Ltot / state.x + 1e-6) + 1));
+    }
+  }
+  function cableBounds() {
+    if (state.mode !== 'cavi') return null;
+    const c = parseCables(state.cables); if (c.length < 2) return null;
+    const out = []; let s0 = 0;
+    c.forEach(n => { out.push({ s: s0, e: s0 + n - 1, n }); s0 += state.shared ? n - 1 : n; });
+    return out;
+  }
+  function spreadDesc() {
+    const c = parseCables(state.cables);
+    if (state.mode === 'cavi' && c.length) return `${c.length} ${c.length > 1 ? 'cavi' : 'cavo'} (${c.join(' + ')}${state.shared && c.length > 1 ? ', giunzioni condivise' : ''}) = ${state.N} elettrodi`;
+    return `${state.N} elettrodi`;
+  }
+  function spreadText() {
+    const Lr = (state.N - 1) * state.x;
+    if (state.mode === 'cavi') {
+      const c = parseCables(state.cables);
+      if (!c.length) return '<span class="warn">Inserire i cavi, es. 20+15</span>';
+      return `${spreadDesc()} · L = <b>${fmt(Lr, state.x < 1 ? 2 : 1)} m</b>`;
+    }
+    if (state.mode === 'L') {
+      const diff = state.Ltot - Lr;
+      return `${state.N} elettrodi · L effettiva <b>${fmt(Lr, 2)} m</b>${diff > 1e-6 ? ` (${fmt(diff, 2)} m inutilizzati)` : ''}`;
+    }
+    return '';
+  }
+  // Combinazione minima dei cavi disponibili per arrivare ad almeno Nreq elettrodi
+  function cableCombo(Nreq) {
+    const sizes = [...new Set(parseCables(state.cables))].sort((a, b) => b - a).slice(0, 3);
+    if (!sizes.length) return null;
+    let best = null;
+    const lim = sizes.map(sz => Math.ceil(Nreq / sz) + 1);
+    const rec = (i, cnt) => {
+      if (i === sizes.length) {
+        const nc = cnt.reduce((a, b) => a + b, 0); if (!nc) return;
+        const tot = cnt.reduce((a, k, j) => a + k * sizes[j], 0) - (state.shared ? nc - 1 : 0);
+        if (tot < Nreq) return;
+        if (!best || tot < best.tot || (tot === best.tot && nc < best.nc)) best = { tot, nc, cnt: cnt.slice() };
+        return;
+      }
+      for (let k = 0; k <= lim[i]; k++) { cnt[i] = k; rec(i + 1, cnt); }
+    };
+    rec(0, []);
+    if (!best) return null;
+    return best.cnt.map((k, j) => k ? `${k}×${sizes[j]}` : '').filter(Boolean).join(' + ') + ` = ${best.tot} elettrodi`;
+  }
+
+  function onChange(ev) {
+    const id = ev && ev.target && ev.target.id;
+    readFields();
+    derive();
+    if (state.mode !== 'N' && id !== 'N') { const nEl = $('N'); if (nEl) nEl.value = state.N; }
+    if (id === 'soil') {
+      const s = ERT.soilOf(state.soil);
+      if (s.id !== 'custom') { state.rho = s.rho; state.cm = s.cm; }
+      writeFields();
+    }
+    if (id === 'arr') {
+      const A = ERT.ARRAYS[state.arr];
+      if (A.hasN) state.nmax = Math.min(A.nLim, A.nDef);
+      writeFields();
+    }
+    syncVisibility();
+    schedule();
+  }
+  let tmr = null;
+  function schedule() { clearTimeout(tmr); tmr = setTimeout(render, 120); }
+
+  // ---------- Rendering ----------
+  function render() {
+    derive();
+    const p = Object.assign({}, state);
+    const R = ERT.compute(p);
+    const rec = ERT.recommend(p);
+    const T = R.target(p.zt, p.h);
+    last = { p, R, rec, T };
+    save();
+    renderKpis(R);
+    renderVerdict(R, T, rec);
+    renderCompare(R, rec);
+    renderLevels(R);
+    const ps = $('pseudo'); if (ps) ps.innerHTML = svgPseudo(R, T);
+    const rc = $('rescurve'); if (rc) rc.innerHTML = svgRes(R, T);
+    if (typeof window.onErtRender === 'function') window.onErtRender(last);
+  }
+
+  function kpi(label, value, sub, cls = '') {
+    return `<div class="kpi ${cls}"><div class="kpi-l">${label}</div><div class="kpi-v">${value}</div>${sub ? `<div class="kpi-s">${sub}</div>` : ''}</div>`;
+  }
+  function renderKpis(R) {
+    const el = $('kpis'); if (!el) return;
+    const reduced = R.Zeff < R.Zth - 1e-6;
+    const r0 = R.res(0), rm = R.res(R.Zeff / 2), rz = R.res(R.Zeff);
+    const de = R.deepestEff || R.deepest;
+    el.innerHTML = [
+      kpi('Lunghezza stendimento', fmt(R.S, R.p.x < 1 ? 2 : 1) + ' m', `${state.mode === 'cavi' && parseCables(state.cables).length > 1 ? parseCables(state.cables).join(' + ') + ' el.' : R.p.N + ' elettrodi'} × ${fmt(R.p.x, 2)} m`),
+      kpi('Profondità max di investigazione', fmt(R.Zeff, 1) + ' m',
+          reduced ? `Teorica ${fmt(R.Zth, 1)} m, ridotta dal segnale` : `≈ L / ${fmt(R.S / R.Zeff, 1)} · mediana di Edwards`, 'kpi-main'),
+      kpi('Definibile vicino alla superficie', '≥ ' + fmt(r0 ? 2 * r0.d : NaN, 1) + ' m', `Rilevabile ≥ ${fmt(r0 ? r0.d : NaN, 1)} m`),
+      kpi(`Definibile a ${fmt(R.Zeff / 2, 0)} m`, '≥ ' + fmt(rm ? 2 * rm.d : NaN, 1) + ' m', `Rilevabile ≥ ${fmt(rm ? rm.d : NaN, 1)} m`),
+      kpi(`Definibile a ${fmt(R.Zeff, 0)} m (fondo)`, '≥ ' + fmt(rz ? 2 * rz.d : NaN, 1) + ' m', `Estensione laterale ${fmt(rz ? rz.width : NaN, 0)} m`),
+      kpi('Quadripoli', fmt(R.nMeasValid, 0), R.nMeas !== R.nMeasValid ? `${fmt(R.nMeas - R.nMeasValid, 0)} esclusi (segnale debole)` : `${R.valid.length} livelli di dati`),
+      kpi('Corrente stimata', fmtA(R.I), `Limite: ${R.Ilim} · Rc ≈ ${fmt(R.Rc, 0)} Ω`),
+      kpi('ΔV livello più profondo', de ? fmtV(de.dV) : '—', de ? `a = ${fmt(de.a, 1)} m, n = ${de.n} · ${LAB[de.cls]}` : '')
+    ].join('');
+  }
+
+  function renderVerdict(R, T, rec) {
+    const el = $('verdict'); if (!el) return;
+    el.innerHTML = verdictHTML(R, T, rec);
+    el.style.setProperty('--vc', COL[T.verdict]);
+  }
+  function verdictHTML(R, T, rec) {
+    const v = T.verdict;
+    let body = `<div class="v-head" style="--vc:${COL[v]}"><span class="v-dot"></span><span class="v-lab">${LAB[v]}</span></div>`;
+    body += `<p class="v-txt">Orizzonte da <b>${fmt(T.zt, 1)}</b> a <b>${fmt(T.zb, 1)} m</b> (spessore <b>${fmt(T.h, 1)} m</b>) con intervallo elettrodico <b>${fmt(R.p.x, 2)} m</b>.</p>`;
+    if (T.r) {
+      body += `<p class="v-txt">Risoluzione verticale locale a ${fmt(T.zm, 1)} m: <b>≈ ${fmt(T.r.d, 2)} m</b> → rilevabile se ≥ ${fmt(T.hDet, 1)} m, definibile (tetto e base) se ≥ <b>${fmt(T.hDef, 1)} m</b>. `
+        + `Controllo: ${T.r.ctrl === 'disc' ? 'discretizzazione/decadimento con la profondità' : 'passo verticale dei livelli di dati'}${T.r.q > 1 ? ', segnale marginale' : ''}.</p>`;
+      if (!T.baseReached) body += `<p class="v-txt warn">La base dell'orizzonte (${fmt(T.zb, 1)} m) è sotto la profondità di investigazione (${fmt(R.Zeff, 1)} m): il tetto può essere visto, lo spessore no.</p>`;
+    } else {
+      body += `<p class="v-txt warn">L'orizzonte è sotto la profondità massima di investigazione (${fmt(R.Zeff, 1)} m).</p>`;
+    }
+    // Raccomandazione
+    let r = '';
+    if (rec.best) {
+      r = `Spaziatura massima che definisce l'orizzonte con ${R.p.N} elettrodi: <b>x = ${fmt(rec.best.x, 2)} m</b> (L = ${fmt(rec.best.L, 1)} m, Zmax = ${fmt(rec.best.Zeff, 1)} m).`;
+      if (rec.best.x < R.p.x) r += ` Rispetto a ${fmt(R.p.x, 2)} m si perde profondità: valutare roll-along o due stendimenti (uno fitto, uno lungo).`;
+    } else if (rec.alt) {
+      r = `Con ${R.p.N} elettrodi nessuna spaziatura standard definisce l'orizzonte. Serve <b>x ≤ ${fmt(rec.alt.x, 2)} m</b> con almeno <b>${rec.alt.N} elettrodi</b> (L = ${fmt(rec.alt.L, 1)} m), oppure roll-along con lo stesso cavo.`;
+    } else if (rec.minDef) {
+      r = `Limite fisico: a ${fmt(T.zm, 1)} m lo spessore minimo definibile è ≈ <b>${fmt(rec.minDef.tNeed.hDef, 1)} m</b> anche con x = ${fmt(rec.minDef.x, 2)} m (${rec.minDef.Nneed} elettrodi). Uno strato di ${fmt(T.h, 1)} m sarà al più rilevabile: servono vincoli esterni (pozzi, sondaggi, SEV/TDEM) per lo spessore.`;
+    }
+    if (rec.alt && state.mode === 'cavi') { const cc = cableCombo(rec.alt.N); if (cc) r += ` Con i cavi disponibili: ${cc}.`; }
+    if (r) body += `<div class="v-rec">${r}</div>`;
+    if (v !== 'def') {
+      body += `<p class="v-note">Strati sottili ed equivalenza: se l'orizzonte è conduttivo si stima in modo affidabile la conduttanza longitudinale S = h/ρ, se è resistivo la resistenza trasversale T = h·ρ; spessore e resistività separatamente restano ambigui.</p>`;
+    }
+    return body;
+  }
+
+  function renderCompare(R, rec) {
+    const el = $('cmpTable'); if (!el) return;
+    const compact = opts.compact;
+    const rows = rec.rows.filter(r => r.x >= R.p.x / 20 && r.x <= R.p.x * 6 || r.x === R.p.x);
+    const head = compact
+      ? '<tr><th>x (m)</th><th>Zmax (m)</th><th>h def. ≥</th><th>Esito</th></tr>'
+      : '<tr><th>x (m)</th><th>L (m)</th><th>Zmax (m)</th><th>δz a z<sub>m</sub> (m)</th><th>h rilevabile ≥</th><th>h definibile ≥</th><th>Esito con N = ' + R.p.N + '</th><th>N per raggiungere la base</th></tr>';
+    const body = rows.map(r => {
+      const t = r.t, cur = Math.abs(r.x - R.p.x) < 1e-9;
+      const tag = `<span class="tag" style="--tc:${COL[t.verdict]}">${SHORT[t.verdict]}</span>`;
+      const hd = t.hDef != null ? fmt(t.hDef, 1) : (r.tNeed && r.tNeed.hDef ? '(' + fmt(r.tNeed.hDef, 1) + ')' : '—');
+      if (compact) return `<tr class="${cur ? 'cur' : ''}"><td>${fmt(r.x, 2)}</td><td>${fmt(r.Zeff, 1)}</td><td>${hd}</td><td>${tag}</td></tr>`;
+      return `<tr class="${cur ? 'cur' : ''}"><td>${fmt(r.x, 2)}</td><td>${fmt(r.L, 1)}</td><td>${fmt(r.Zeff, 1)}</td><td>${t.r ? fmt(t.r.d, 2) : '—'}</td><td>${t.hDet != null ? fmt(t.hDet, 1) : '—'}</td><td>${hd}</td><td>${tag}</td><td>${r.Nneed == null ? '> 512' : (r.Nneed === R.p.N ? 'già sufficiente' : r.Nneed + (r.tNeed ? ' → ' + SHORT[r.tNeed.verdict].toLowerCase() : ''))}</td></tr>`;
+    }).join('');
+    el.innerHTML = `<table>${head}${body}</table><p class="tnote">Valori tra parentesi: spessore definibile se si aumentano gli elettrodi fino a raggiungere la base dell'orizzonte. Riga evidenziata = spaziatura attuale.</p>`;
+  }
+
+  function renderLevels(R) {
+    const el = $('levelsTable'); if (!el) return;
+    const rows = R.levels.map(l => `<tr><td>${fmt(l.a, 2)}</td><td>${l.n}</td><td>${fmt(l.ze, 2)}</td><td>${fmt(l.K, 1)}</td><td>${fmtV(l.dV)}</td><td><span class="tag" style="--tc:${COL[l.cls]}">${LAB[l.cls]}</span></td><td>${l.count}</td></tr>`).join('');
+    el.innerHTML = `<table><tr><th>a (m)</th><th>n</th><th>z<sub>e</sub> (m)</th><th>K (m)</th><th>ΔV stimato</th><th>Segnale</th><th>Misure</th></tr>${rows}</table>`;
+  }
+
+  // ---------- SVG ----------
+  const HALO = '<style>text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;stroke-opacity:.85}</style>';
+  function niceStep(range, target) {
+    const raw = range / Math.max(1, target), p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+  }
+  function svgPseudo(R, T, o) {
+    o = o || opts;
+    const W = o.compact ? 380 : 920, H = o.compact ? 350 : 400;
+    const fs = o.compact ? 11 : 12;
+    const cb = cableBounds();
+    const m = { l: o.compact ? 38 : 52, r: 12, t: cb ? 44 : 26, b: o.compact ? 62 : 62 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const Zd = Math.max(R.Zth, T.zb) * 1.08 || 1;
+    const X = v => m.l + v / R.S * pw, Y = v => m.t + v / Zd * ph;
+    let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Pseudosezione di copertura dati" font-size="${fs}">${HALO}`;
+    s += `<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="#fbfbfa" stroke="#c9ccd1"/>`;
+    // griglia profondità
+    const st = niceStep(Zd, o.compact ? 5 : 7);
+    for (let z = 0; z <= Zd + 1e-9; z += st) {
+      s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(z)}" y2="${Y(z)}" stroke="#e6e8eb"/><text x="${m.l - 5}" y="${Y(z) + 4}" text-anchor="end" fill="#555">${fmt(z, st < 1 ? 1 : 0)}</text>`;
+    }
+    const sx = niceStep(R.S, o.compact ? 4 : 9);
+    for (let v = 0; v <= R.S + 1e-9; v += sx) s += `<text x="${X(v)}" y="${m.t + ph + 15}" text-anchor="middle" fill="#555">${fmt(v, sx < 1 ? 1 : 0)}</text>`;
+    s += `<text x="${m.l + pw / 2}" y="${m.t + ph + 30}" text-anchor="middle" fill="#333">Distanza lungo il profilo (m)</text>`;
+    s += `<text transform="translate(${o.compact ? 11 : 14},${m.t + ph / 2}) rotate(-90)" text-anchor="middle" fill="#333">Profondità mediana z<tspan baseline-shift="sub" font-size="${fs - 3}">e</tspan> (m)</text>`;
+    // orizzonte obiettivo
+    s += `<rect x="${m.l}" y="${Y(T.zt)}" width="${pw}" height="${Math.max(1, Y(T.zb) - Y(T.zt))}" fill="#5b5f66" fill-opacity="0.13" stroke="#3b3f46" stroke-dasharray="5 3"/>`;
+    s += `<text x="${m.l + pw - 6}" y="${Y(T.zt) - 4}" text-anchor="end" fill="#3b3f46" font-weight="600">Orizzonte obiettivo ${fmt(T.zt, 1)}–${fmt(T.zb, 1)} m</text>`;
+    // punti dati
+    const total = R.levels.reduce((a, l) => a + l.pos, 0);
+    const stepPts = Math.max(1, Math.ceil(total / 5000));
+    const rad = Math.max(1.1, Math.min(3.6, pw / R.p.N * 0.22));
+    const groups = { weak: [], marg: [], good: [] };
+    let c = 0;
+    R.levels.forEach(l => {
+      for (let i = 0; i < l.pos; i++) {
+        if ((c++ % stepPts) !== 0) continue;
+        const cx = (i + l.spanE / 2) * R.p.x;
+        groups[l.cls].push(`<circle cx="${X(cx).toFixed(1)}" cy="${Y(l.ze).toFixed(1)}" r="${rad.toFixed(1)}"/>`);
+      }
+    });
+    Object.entries(groups).forEach(([k, arr]) => { if (arr.length) s += `<g fill="${COL[k]}" ${k === 'marg' ? 'stroke="#8a6d00" stroke-width="0.4"' : ''}>${arr.join('')}</g>`; });
+    // profondità max
+    s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(R.Zeff)}" y2="${Y(R.Zeff)}" stroke="#14213d" stroke-width="1.4" stroke-dasharray="8 4"/>`;
+    s += `<text x="${m.l + 6}" y="${Y(R.Zeff) + 14}" fill="#14213d" font-weight="600">Zmax = ${fmt(R.Zeff, 1)} m</text>`;
+    if (R.Zeff < R.Zth - 1e-6) s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(R.Zth)}" y2="${Y(R.Zth)}" stroke="#7d8590" stroke-dasharray="2 3"/><text x="${m.l + 6}" y="${Y(R.Zth) + 13}" fill="#7d8590">teorica ${fmt(R.Zth, 1)} m</text>`;
+    // elettrodi
+    const eStep = Math.max(1, Math.ceil(R.p.N / (o.compact ? 48 : 120)));
+    let el = '';
+    for (let i = 0; i < R.p.N; i += eStep) { const ex = X(i * R.p.x); el += `<path d="M${ex.toFixed(1)} ${m.t - 2} l-3 -6 h6 z"/>`; }
+    s += `<g fill="#333">${el}</g>`;
+    if (cb) cb.forEach((c, i) => {
+      const x1 = X(c.s * R.p.x), x2 = X(c.e * R.p.x);
+      s += `<rect x="${x1}" y="${m.t - 30}" width="${Math.max(2, x2 - x1)}" height="14" rx="3" fill="${i % 2 ? '#5d6b85' : '#14213d'}"/>`;
+      if (x2 - x1 > 46) s += `<text x="${(x1 + x2) / 2}" y="${m.t - 19.5}" text-anchor="middle" fill="#fff" style="stroke:none" font-size="${fs - 1}">Cavo ${i + 1} · ${c.n} el.</text>`;
+    });
+    // legenda
+    const ly = H - 6;
+    const items = o.compact ? [['good', 'Buono'], ['marg', 'Marginale'], ['weak', 'Debole (escluso)']] : [['good', 'Buono (ΔV ≥ 10× soglia)'], ['marg', 'Marginale'], ['weak', 'Debole – escluso']];
+    let lx = m.l;
+    items.forEach(([k, t]) => {
+      s += `<circle cx="${lx + 5}" cy="${ly - 4}" r="4.5" fill="${COL[k]}"/><text x="${lx + 13}" y="${ly}" fill="#333">${t}</text>`;
+      lx += (o.compact ? 6.2 : 7) * t.length + 30;
+    });
+    s += '</svg>';
+    return s;
+  }
+
+  function svgRes(R, T, o) {
+    o = o || opts;
+    const W = o.compact ? 380 : 560, H = o.compact ? 380 : 380;
+    const fs = o.compact ? 11 : 12;
+    const m = { l: o.compact ? 40 : 52, r: 14, t: 18, b: 44 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const pts = ERT.resCurve(R);
+    if (!pts.length) return '<p>Nessun dato valido.</p>';
+    const Zd = Math.max(R.Zeff, T.zb) * 1.05;
+    const Hx = Math.max(2 * pts[pts.length - 1].d, T.h) * 1.12;
+    const X = v => m.l + Math.min(v, Hx) / Hx * pw, Y = v => m.t + v / Zd * ph;
+    let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Spessore risolvibile in funzione della profondità" font-size="${fs}">${HALO}`;
+    // regioni
+    const c1 = pts.map(p => `${X(p.d).toFixed(1)},${Y(p.z).toFixed(1)}`);
+    const c2 = pts.map(p => `${X(2 * p.d).toFixed(1)},${Y(p.z).toFixed(1)}`);
+    const zl = pts[pts.length - 1].z;
+    s += `<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="${FILL.def}"/>`;
+    s += `<polygon points="${X(0)},${Y(0)} ${c2.join(' ')} ${X(0)},${Y(zl)}" fill="${FILL.det}"/>`;
+    s += `<polygon points="${X(0)},${Y(0)} ${c1.join(' ')} ${X(0)},${Y(zl)}" fill="${FILL.no}"/>`;
+    if (Zd > zl) s += `<rect x="${m.l}" y="${Y(zl)}" width="${pw}" height="${Y(Zd) - Y(zl)}" fill="#e3e5e8"/><text x="${m.l + pw / 2}" y="${(Y(zl) + Y(Zd)) / 2 + 4}" text-anchor="middle" fill="#555">Oltre la profondità di investigazione</text>`;
+    s += `<polyline points="${c1.join(' ')}" fill="none" stroke="${COL.no}" stroke-width="2"/>`;
+    s += `<polyline points="${c2.join(' ')}" fill="none" stroke="${COL.def}" stroke-width="2"/>`;
+    // griglia
+    const sz = niceStep(Zd, 6), sh = niceStep(Hx, o.compact ? 4 : 6);
+    for (let z = 0; z <= Zd + 1e-9; z += sz) s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(z)}" y2="${Y(z)}" stroke="#fff" stroke-opacity=".7"/><text x="${m.l - 5}" y="${Y(z) + 4}" text-anchor="end" fill="#555">${fmt(z, sz < 1 ? 1 : 0)}</text>`;
+    for (let v = 0; v <= Hx + 1e-9; v += sh) s += `<text x="${X(v)}" y="${m.t + ph + 15}" text-anchor="middle" fill="#555">${fmt(v, sh < 1 ? 1 : 0)}</text>`;
+    s += `<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="#c9ccd1"/>`;
+    s += `<text x="${m.l + pw / 2}" y="${H - 8}" text-anchor="middle" fill="#333">Spessore dell'orizzonte (m)</text>`;
+    s += `<text transform="translate(${o.compact ? 11 : 14},${m.t + ph / 2}) rotate(-90)" text-anchor="middle" fill="#333">Profondità (m)</text>`;
+    // etichette regioni
+    const zLab = Math.min(zl * 0.55, zl - 1);
+    const rl = R.res(zLab);
+    if (rl) {
+      s += `<text x="${X(rl.d * 0.5)}" y="${Y(zLab)}" text-anchor="middle" fill="#7a3d00" font-weight="600">Non risolvibile</text>`;
+      s += `<text x="${X(rl.d * 1.5)}" y="${Y(zLab) + 16}" text-anchor="middle" fill="#6b5200" font-weight="600">Rilevabile</text>`;
+      s += `<text x="${Math.min(X(rl.d * 2) + 10, m.l + pw - 6)}" y="${Y(zLab) - 18}" text-anchor="${X(rl.d * 2) + 90 > m.l + pw ? 'end' : 'start'}" fill="#123d70" font-weight="600">Definibile</text>`;
+    }
+    // obiettivo
+    const tx = X(T.h);
+    s += `<line x1="${tx}" x2="${tx}" y1="${Y(T.zt)}" y2="${Y(Math.min(T.zb, Zd))}" stroke="#111" stroke-width="2"/>`;
+    s += `<line x1="${tx - 6}" x2="${tx + 6}" y1="${Y(T.zt)}" y2="${Y(T.zt)}" stroke="#111" stroke-width="2"/><line x1="${tx - 6}" x2="${tx + 6}" y1="${Y(Math.min(T.zb, Zd))}" y2="${Y(Math.min(T.zb, Zd))}" stroke="#111" stroke-width="2"/>`;
+    s += `<rect x="${tx - 6}" y="${Y(T.zm) - 6}" width="12" height="12" fill="#fff" stroke="#111" stroke-width="2" transform="rotate(45 ${tx} ${Y(T.zm)})"/>`;
+    const right = tx + 120 < m.l + pw;
+    s += `<text x="${right ? tx + 12 : tx - 12}" y="${Y(T.zm) + 4}" text-anchor="${right ? 'start' : 'end'}" fill="#111" font-weight="700">Obiettivo h = ${fmt(T.h, 1)} m</text>`;
+    s += '</svg>';
+    return s;
+  }
+
+  // ---------- Export ----------
+  function csv() {
+    if (!last) return;
+    const { p, R, rec, T } = last;
+    const sep = ';', L = [];
+    const q = v => typeof v === 'number' ? String(+v.toFixed(4)).replace('.', ',') : `"${String(v).replace(/"/g, '""')}"`;
+    L.push(['ERT Design – riepilogo', new Date().toISOString().slice(0, 16).replace('T', ' ')].map(q).join(sep));
+    [['Geometria', R.A.label], ['Stendimento', spreadDesc()], ['N elettrodi', R.p.N], ['Intervallo x (m)', R.p.x], ['n max', R.p.nmax], ['Lunghezza (m)', R.S],
+     ['Suolo', ERT.soilOf(p.soil).label], ['Resistività (Ohm m)', p.rho], ['Contrasto', ERT.CONTRAST[p.contrast].label],
+     ['Zmax teorica (m)', R.Zth], ['Zmax efficace (m)', R.Zeff], ['Corrente stimata (A)', R.I], ['Quadripoli validi', R.nMeasValid],
+     ['Orizzonte tetto (m)', T.zt], ['Orizzonte spessore (m)', T.h], ['Risoluzione locale (m)', T.r ? T.r.d : ''],
+     ['h rilevabile >= (m)', T.hDet || ''], ['h definibile >= (m)', T.hDef || ''], ['Esito', LAB[T.verdict]]]
+      .forEach(r => L.push(r.map(q).join(sep)));
+    L.push('');
+    L.push(['a (m)', 'n', 'ze (m)', 'K (m)', 'dV (mV)', 'Segnale', 'Misure'].map(q).join(sep));
+    R.levels.forEach(l => L.push([l.a, l.n, l.ze, l.K, l.dV, LAB[l.cls], l.count].map(q).join(sep)));
+    L.push('');
+    L.push(['x (m)', 'L (m)', 'Zmax (m)', 'h def >= (m)', 'Esito', 'N per base'].map(q).join(sep));
+    rec.rows.forEach(r => L.push([r.x, r.L, r.Zeff, r.t.hDef || '', SHORT[r.t.verdict], r.Nneed || '>512'].map(q).join(sep)));
+    const blob = new Blob(['﻿' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ERT_design_${R.p.N}el_${String(R.p.x).replace('.', 'p')}m.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function reset() { state = Object.assign({}, ERT.DEFAULTS); writeFields(); render(); }
+  function set(f, v) { state[f] = v; derive(); writeFields(); render(); }
+  function get() { return state; }
+
+  function init(o) {
+    opts = Object.assign(opts, o || {});
+    load(); populate(); derive(); writeFields();
+    FIELDS.forEach(f => { const el = $(f); if (!el) return; el.addEventListener(el.tagName === 'SELECT' || CHECK.includes(f) ? 'change' : 'input', onChange); });
+    render();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  }
+  // ---------- Relazione (stampa / PDF) ----------
+  function buildReport() {
+    const el = $('report'); if (!el || !last) return;
+    const { p, R, rec, T } = last;
+    const today = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const soil = ERT.soilOf(p.soil);
+    const A = R.A;
+    const kMax = R.levels.reduce((m, l) => Math.max(m, l.k), 0);
+    const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+    const depths = [0, 0.25, 0.5, 0.75, 1].map(f => f * R.Zeff);
+    const resRows = depths.map(z => { const r = R.res(z); return `<tr><td>${fmt(z, 1)}</td><td>${r ? fmt(r.d, 1) : '—'}</td><td>${r ? fmt(2 * r.d, 1) : '—'}</td><td>${r ? fmt(r.width, 0) : '—'}</td></tr>`; }).join('');
+    const reduced = R.Zeff < R.Zth - 1e-6;
+    const de = R.deepestEff || R.deepest;
+    el.innerHTML = `
+<div class="rp-h">
+  <div><div class="rp-t">Progettazione acquisizione ERT 2D</div><div class="rp-s">Profondità di investigazione e definizione · nota tecnica</div></div>
+  <table class="rp-meta">${p.proj ? row('Progetto / sito', esc(p.proj)) : ''}${p.line ? row('Profilo', esc(p.line)) : ''}${row('Data', today)}${p.author ? row('Redatto da', esc(p.author)) : ''}</table>
+</div>
+<h4>1 · Configurazione di acquisizione</h4>
+<table class="rp-kv">
+${row('Geometria', esc(A.label) + (A.hasN ? ` · n = 1–${R.p.nmax}, a = 1–${kMax} × x` : ` · a = 1–${kMax} × x`))}
+${row('Stendimento', esc(spreadDesc()) + ` · intervallo x = ${fmt(R.p.x, 2)} m · L = <b>${fmt(R.S, R.p.x < 1 ? 2 : 1)} m</b>`)}
+${row('Quadripoli', `${fmt(R.nMeasValid, 0)} validi su ${fmt(R.nMeas, 0)}, in ${R.valid.length} livelli di dati`)}
+${row('Terreno', `${esc(soil.label)} · ρ = ${fmt(p.rho, p.rho < 10 ? 1 : 0)} Ωm · moltiplicatore di contatto ${fmt(p.cm, 1)}`)}
+${row('Strumento (ipotesi)', `${fmt(p.V, 0)} V · ${fmt(p.I, 2)} A · ${fmt(p.P, 0)} W · soglia ΔV ${fmt(p.Vmin, 2)} mV`)}
+</table>
+<h4>2 · Profondità di investigazione e risoluzione</h4>
+<div class="rp-2">
+ <div>
+  <p>La profondità mediana di investigazione massima (Edwards 1977) è <b>${fmt(R.Zeff, 1)} m</b>, pari a circa L/${fmt(R.S / R.Zeff, 1)}${reduced ? `; quella geometrica sarebbe ${fmt(R.Zth, 1)} m, ma i quadripoli più profondi hanno segnale stimato sotto la soglia` : ''}. La corrente stimata è ${fmtA(R.I)} (limite: ${R.Ilim}); al livello più profondo ΔV ≈ ${de ? fmtV(de.dV) : '—'}.</p>
+  <table class="rp-t2"><tr><th>Profondità (m)</th><th>Risoluzione δz (m)</th><th>h definibile ≥ (m)</th><th>Copertura laterale (m)</th></tr>${resRows}</table>
+ </div>
+ <div class="rp-fig">${svgRes(R, T, { compact: true })}</div>
+</div>
+<h4>3 · Orizzonte obiettivo</h4>
+<div class="rp-v" style="--vc:${COL[T.verdict]}">${verdictHTML(R, T, rec)}</div>
+<div class="rp-fig wide">${svgPseudo(R, T, { compact: false })}</div>
+<h4>4 · Note</h4>
+<p class="rp-n">Calcoli per semispazio omogeneo e profilo 2D rettilineo. La risoluzione è una stima pratica (δz = max[x/2 + ${fmt((p.growth - 1) * 100, 0)}%·z ; passo dei livelli di dati] × fattori di segnale e contrasto): rilevabile se h ≥ δz, definibile se h ≥ 2δz con la base entro la profondità di investigazione. Per strati sottili vale l'equivalenza (si risolvono S = h/ρ o T = h·ρ, non h e ρ separatamente). Le resistività del terreno sono valori indicativi. Per decisioni critiche si raccomanda una modellazione sintetica (modello diretto + inversione) dello scenario atteso.<span class="rp-ref">Riferimenti: Edwards (1977) Geophysics 42, 1020–1036 · Roy &amp; Apparao (1971) Geophysics 36, 943–959 · Oldenburg &amp; Li (1999) Geophysics 64, 403–416 · Loke, Tutorial 2-D and 3-D electrical imaging surveys.</span></p>`;
+  }
+  function printReport() { render(); buildReport(); setTimeout(() => window.print(), 60); }
+  if (typeof window !== 'undefined') window.addEventListener('beforeprint', () => { try { buildReport(); } catch (e) {} });
+
+  return { init, render, csv, reset, set, get, fmt, printReport, buildReport, last: () => last };
+})();
+</script>
+<script>
+function go(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0);}
+function bump(f,d){const s=UI.get();let v=Math.round(s[f])+d;if(f==='N')v=Math.max(4,Math.min(512,v));if(f==='nmax'){const A=ERT.ARRAYS[s.arr];v=Math.max(1,Math.min(A.nLim||1,v));}UI.set(f,v);}
+const NCH=[24,32,48,64,72,96,120],XCH=[0.5,1,2,2.5,3,5,10];
+function chips(){const s=UI.get();
+ document.getElementById('chN').innerHTML=NCH.map(n=>`<button class="${n===s.N?'on':''}" onclick="UI.set('N',${n})">${n}</button>`).join('');
+ document.getElementById('chX').innerHTML=XCH.map(x=>`<button class="${x===s.x?'on':''}" onclick="UI.set('x',${x})">${String(x).replace('.',',')} m</button>`).join('');}
+const VC={def:'#1f5fa8',det:'#e3b81f',no:'#e07b00',out:'#7d8590'},VS={def:'Definibile',det:'Rilevabile',no:'Non risolvibile',out:'Fuori copertura'};
+document.addEventListener('DOMContentLoaded',()=>{});
+document.getElementById('Nstep').addEventListener('input',e=>{const v=parseInt(e.target.value,10);if(v>=4&&v<=512){UI.get().N=v;UI.set('N',v);}});
+window.onErtRender=function(L){
+ const ns=document.getElementById('Nstep');if(document.activeElement!==ns)ns.value=L.R.p.N;
+ document.getElementById('sZ').textContent='Zmax '+UI.fmt(L.R.Zeff,1)+' m';
+ document.getElementById('sL').textContent='L '+UI.fmt(L.R.S,L.R.p.x<1?2:0)+' m';
+ const v=document.getElementById('sV');v.style.setProperty('--vc',VC[L.T.verdict]);v.innerHTML='<i></i>'+UI.fmt(L.T.h,1)+' m: '+VS[L.T.verdict];
+ chips();};
+UI.init({compact:true});
+</script>
+</body>
+</html>
